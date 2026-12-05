@@ -67,7 +67,7 @@ function loginView() {
 function signupView() {
   show(form("Créer un compte arbitre", [["name", "Nom et prénom", "text", { maxLength: 80 }], emailF, newPwF], "Créer mon compte", async v => {
     await call("/auth/v1/signup?redirect_to=" + encodeURIComponent(back()), { method: "POST", auth: false, body: { email: v.email, password: v.password, data: { full_name: v.name } } });
-    show(card(h("h2", {}, "Vérifiez votre boîte e-mail"), h("p", {}, "Cliquez sur le lien de confirmation reçu. L'administrateur validera ensuite votre compte."), btn("Retour à la connexion", loginView, true)));
+    show(card(h("h2", {}, "Compte créé !"), h("p", {}, "Vous pouvez vous connecter directement."), btn("Retour à la connexion", loginView, true)));
   }, btn("Retour", loginView, true)));
 }
 function forgotView() {
@@ -194,7 +194,7 @@ async function adminView() {
 // --- Démarrage ------------------------------------------------------------
 async function boot() {
   const frag = new URLSearchParams(location.hash.slice(1));
-  if (location.hash) history.replaceState(null, "", location.pathname); // retire les jetons de la barre d'adresse
+  if (location.hash) history.replaceState(null, "", location.pathname);
   if (frag.get("error_description")) say(frag.get("error_description"));
   if (frag.get("access_token")) { keep(Object.fromEntries(frag)); if (frag.get("type") === "recovery") return resetView(); }
   if (!session) { try { session = JSON.parse(sessionStorage.getItem("s")); } catch { session = null; } }
@@ -203,7 +203,6 @@ async function boot() {
     const u = await call("/auth/v1/user");
     me = (await get("profiles?id=eq." + encodeURIComponent(u.id)))[0];
   } catch (e) { keep(null); say(e.message); return loginView(); }
-  if (!me?.approved) { nav.replaceChildren(btn("Déconnexion", logout, true)); return show(card(h("h2", {}, "Compte en attente"), h("p", {}, "Votre e-mail est confirmé. L'administrateur doit encore valider votre compte."), btn("Vérifier à nouveau", boot))); }
   menu(); await homeView();
 }
 guard(boot)();
